@@ -85,7 +85,14 @@ int main() {
 
     cv::Rect roi2(std::stoi(x3), std::stoi(y3), std::stoi(x4) - std::stoi(x3), std::stoi(y4) - std::stoi(y3));
 
+    bool isFirstFrame = true;
+    cv::Mat first_1, first_2;
+    cv::Mat diff_1, diff_2;
+
+
     while (true) {
+        std::ofstream data_1("/Users/harrison/Documents/GitHub/CapstoneProject/data_1.txt", std::ios::app);
+        std::ofstream data_2("/Users/harrison/Documents/GitHub/CapstoneProject/data_2.txt", std::ios::app);
         cap >> frame;
         
         if (!cap.read(frame)) {
@@ -102,11 +109,28 @@ int main() {
 
         cv::Mat roi_img_1 = green_colored(roi1);
 
-        cv::imshow("Green zone 1", roi_img_1);
+        if (!isFirstFrame) {
+            cv::subtract(roi_img_1, first_1, diff_1, cv::noArray(), CV_16S);
+            double avg = cv::mean(diff_1)[0];
+            data_1 << avg << std::endl;
+            data_1.close();
+        }
+
 
         cv::Mat roi_img_2 = green_colored(roi2);
 
-        cv::imshow("Green zone 2", roi_img_2);
+        if (!isFirstFrame) {
+            cv::subtract(roi_img_2, first_2, diff_2, cv::noArray(), CV_16S);
+            double avg = cv::mean(cv::abs(diff_2))[0];
+            data_2 << avg << std::endl;
+            data_2.close();
+        }
+
+        if (isFirstFrame) {
+            first_1 = roi_img_1.clone();
+            first_2 = roi_img_2.clone();
+            isFirstFrame = false;
+        }
 
         char key = (char)cv::waitKey(delay);
         if (key == 'q' || key == 27) {
@@ -120,3 +144,9 @@ int main() {
 
     return 0;
 }
+
+
+
+
+//cv::Mat diff;
+//cv::subtract(currGray, prevGray, diff, cv::noArray(), CV_16S);
